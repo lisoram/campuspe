@@ -93,6 +93,55 @@ def extract_degree(text: str, mode: str = "max"):
         return None
     return max(levels) if mode == "max" else min(levels)
 
+# ---------------- skills (M3 part 2) ----------------
+import json
+from functools import lru_cache
+from pathlib import Path
+
+SKILLS_DIR = Path(__file__).resolve().parent.parent / "skills"
+
+# words that are skills ONLY when capitalised ("Excel" yes, "excel at" no)
+CASE_SENSITIVE = {"excel": "Excel", "spark": "Spark", "swift": "Swift", "spring": "Spring",
+                  "rust": "Rust", "ruby": "Ruby", "dart": "Dart", "hive": "Hive",
+                  "flask": "Flask", "rag": "RAG", "sales": "Sales"}
+# single letters: only via explicit synonyms like "c programming", "r language"
+NEVER_ALONE = {"c", "r"}
+
+
+def _boundary(term: str) -> str:
+    # skill names contain + # . / so plain \b fails ("c++", ".net", "ci/cd")
+    body = re.escape(term).replace(r"\ ", r"[\s\-]+")   # "machine learning" also matches "machine-learning"
+    return rf"(?<![\w+#]){body}(?![\w+#])"
+
+
+@lru_cache(maxsize=1)          # build the big regex ONCE, reuse for every call
+def _skill_patterns():
+    vocab = json.load(open(SKILLS_DIR / "skills_vocab.json", encoding="utf-8"))
+    synonyms = json.load(open(SKILLS_DIR / "synonyms.json", encoding="utf-8"))
+    canonical = sorted({s for group in vocab.values() for s in group})
+    alias_to_canon = {s: s for s in canonical if s not in NEVER_ALONE and s not in CASE_SENSITIVE}
+    alias_to_canon.update(synonyms)
+    aliases = sorted(alias_to_canon, key=len, reverse=True)   # longest first
+    insensitive = re.compile("|".join(_boundary(a) for a in aliases), re.IGNORECASE)
+    sensitive = re.compile("|".join(_boundary(w) for w in CASE_SENSITIVE.values()))
+    case_map = {v: k for k, v in CASE_SENSITIVE.items()}
+    return insensitive, alias_to_canon, sensitive, case_map
+
+
+def extract_skills(text: str) -> set:
+    """Canonical skill names found in text. Empty set if none."""
+    if not text:
+        return set()
+    insensitive, alias_to_canon, sensitive, case_map = _skill_patterns()
+    found = set()
+    for m in insensitive.finditer(text):
+        key = re.sub(r"[\s\-]+", " ", m.group(0).lower())
+        found.add(alias_to_canon.get(key, alias_to_canon.get(m.group(0).lower())))
+    rest = insensitive.sub(" ", text)   # blank out matches so "Spring Boot" doesn't also give "spring"
+    found |= {case_map[m.group(0)] for m in sensitive.finditer(rest)}
+    found.discard(None)
+    return found
+
 if __name__ == "__main__":
     from src.cleaning import clean
     cases = [

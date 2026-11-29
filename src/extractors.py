@@ -36,6 +36,17 @@ def _merged_span_years(spans):
             cur_s, cur_e = s, e
     return total + (cur_e - cur_s)
 
+def _clause(text: str, m) -> str:
+    """The text around a match, but only within its own clause (stops at . ; | or a line break).
+    So 'Data Analyst 2019 - 2023. B.Tech 2015 - 2019' does not mix the job with the degree."""
+    left = text[max(0, m.start() - 80): m.start()]
+    cut = max(left.rfind(c) for c in ".\n;|")
+    left = left[cut + 1:] if cut >= 0 else left
+    right = text[m.end(): m.end() + 40]
+    stops = [i for i in (right.find(c) for c in ".\n;|") if i >= 0]
+    right = right[:min(stops)] if stops else right
+    return left + m.group(0) + right
+
 
 def extract_resume_years(text: str):
     """Candidate's years of work experience, or None if not determinable."""
@@ -49,8 +60,7 @@ def extract_resume_years(text: str):
     present = max(all_years) if all_years else None   # assumption: latest year in doc = "now"
     spans = []
     for m in DATE_RANGE.finditer(text):
-        window = text[max(0, m.start() - 60): m.end() + 60]
-        if EDU_WORDS.search(window):                  # education dates are not work
+        if EDU_WORDS.search(_clause(text, m)):        # education dates are not work
             continue
         start = int(m.group(1))
         end_raw = m.group(2).lower()

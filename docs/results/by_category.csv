@@ -1,0 +1,8 @@
+job_category,n,macro_f1,accuracy,fit_vs_nofit_accuracy
+software/web,208,0.476,0.611,0.683
+finance/accounting,171,0.483,0.637,0.749
+data/ML,152,0.332,0.474,0.592
+other,125,0.335,0.44,0.488
+sales/marketing/business,96,0.328,0.438,0.594
+healthcare,51,0.255,0.471,0.51
+cloud/devops/IT,31,0.264,0.452,0.548

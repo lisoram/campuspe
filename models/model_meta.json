@@ -1,0 +1,57 @@
+{
+  "features": [
+    "n_reqs",
+    "n_mandatory",
+    "n_preferred",
+    "met_ratio",
+    "contra_count",
+    "unknown_ratio",
+    "mand_met_ratio",
+    "mand_contra_count",
+    "mand_unknown_ratio",
+    "pref_met_ratio",
+    "req_sim_mean",
+    "mand_sim_mean",
+    "pref_sim_mean",
+    "req_sim_min",
+    "jd_skill_count",
+    "cv_skill_count",
+    "skill_overlap",
+    "skill_coverage",
+    "skill_jaccard",
+    "req_years",
+    "cand_years",
+    "years_gap",
+    "cand_years_missing",
+    "req_years_missing",
+    "req_degree",
+    "cand_degree",
+    "degree_gap",
+    "cand_degree_missing",
+    "doc_sim_head",
+    "doc_sim_centroid"
+  ],
+  "labels": [
+    "No Fit",
+    "Potential Fit",
+    "Good Fit"
+  ],
+  "best_params": {
+    "num_leaves": 31,
+    "min_child_samples": 20,
+    "n_estimators": 200
+  },
+  "band_low": 30,
+  "band_high": 44,
+  "trained_rows": 7987,
+  "honest_test_metrics": {
+    "macro_f1": 0.407,
+    "accuracy": 0.5312,
+    "fit_auc": 0.6999,
+    "log_loss": 0.986,
+    "recall_nofit": 0.8467,
+    "recall_potential": 0.2404,
+    "recall_good": 0.1683,
+    "ece": 0.0343
+  }
+}

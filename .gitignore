@@ -5,3 +5,4 @@ data/raw/
 data/processed/*.npy
 .env
 .DS_Store
+data/processed/

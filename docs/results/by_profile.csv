@@ -1,0 +1,6 @@
+experience_profile,n,macro_f1,accuracy,fit_vs_nofit_accuracy
+5-10 yrs,357,0.433,0.515,0.661
+1-5 yrs,290,0.329,0.479,0.531
+10+ yrs,140,0.42,0.614,0.693
+0-1 yrs (fresher-like),46,0.437,0.717,0.717
+unknown,1,0.333,1.0,1.0

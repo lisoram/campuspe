@@ -3,6 +3,12 @@
 | M0 | Seed 42, pinned versions, venv | check_env passes, embedding (384,) | Reproducibility baseline |
 | M1 | Data quality report | 8000 pairs, 643 resumes, 351 JDs; labels 4000/2000/2000; 1 duplicate, 6 conflicting pairs (12 rows) | Removed both; 7,987 rows remain |
 | M1 | Official split overlap | 476/477 test resumes also in train; 0 JDs shared | Build own splits in M6 |
+| M2 | F1: label balance | No Fit 50% / Potential 25% / Good 25% (artificially balanced) | I use macro-F1 instead of accuracy; always guessing No Fit already gets 50% |
+| M2 | F2: resume reuse | 643 resumes in 7,987 pairs; median 7 pairs per resume, max 82 | Rows aren't independent and a few resumes dominate, so I split by group, never randomly |
+| M2 | F3: resume length vs label | median words 618 / 614 / 619; Kruskal-Wallis p = 0.78; Spearman rho = 0.006 | No relationship. The M6 ablation agreed, so length is not a shortcut and I dropped it |
+| M2 | F4: label rate per JD | 221 JDs with >=10 pairs: Good-Fit share median 0%, max 84%, std 0.28 | The label depends heavily on the JD itself; this explains error cases 3-5 and the weak Good-vs-Potential signal |
+| M2 | F5: TF-IDF similarity | mean cosine 0.049 / 0.059 / 0.065; AUC 0.627 (Fit vs No Fit) | Keyword overlap alone is weak, which justifies the requirement checklist + embeddings |
+| M2 | F6: years_gap paradox | Good Fit -0.28 vs No Fit +0.93 years against the requirement | A misleading relationship, so I didn't hard-code "fewer years = reject" |
 | M3 | Extractor unit tests | "Freshers welcome" -> None (regex missed plural) | Fixed `freshers?`; now 0.0 |
 | M3 | Known extractor limits found by tests | "4-year degree" read as experience; internships counted; "Spring 2019" read as skill | Documented as limitations |
 | M4 | Requirement splitter on a real JD | Recruiter email: 15 extracted lines, ~2 real | Added junk/company-talk filters -> 2 real lines |
